@@ -30,7 +30,6 @@ HACS adds the dashboard resource for you (`/hacsfiles/lovelace-number-stepper-ca
 
 ### Manual
 
-
 Copy `number-stepper-card.js` to `/config/www/`, then add `/local/number-stepper-card.js` as a **JavaScript module** under Settings → Dashboards → ⋮ → Resources.
 
 ## Grid size (sections view)
