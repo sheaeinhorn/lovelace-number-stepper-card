@@ -12,7 +12,7 @@
  * columns/rows you give it in the Layout tab or via `grid_options`.
  */
 
-const CARD_VERSION = "1.0.0";
+const CARD_VERSION = "1.1.0";
 
 const DEFAULTS = {
   debounce: 1000,
@@ -292,9 +292,7 @@ class NumberStepperCard extends HTMLElement {
     this._wireButton(this._dec, -1);
     this._wireButton(this._inc, +1);
 
-    this._center.addEventListener("click", () => {
-      fireEvent(this, "hass-more-info", { entityId: this._config.entity });
-    });
+    this._center.addEventListener("click", () => this._tap());
     this._center.addEventListener("keydown", (ev) => {
       const dir = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key];
       if (dir) {
@@ -346,6 +344,7 @@ class NumberStepperCard extends HTMLElement {
     this._dec.setAttribute("aria-label", `Decrease ${name}`);
     this._inc.setAttribute("aria-label", `Increase ${name}`);
     this._center.setAttribute("aria-label", name);
+    this._center.style.cursor = this._tapAction().action === "none" ? "default" : "";
     this._card.style.setProperty("--debounce", `${Math.max(0, Number(c.debounce) || 0)}ms`);
 
     if (!stateObj) {
@@ -380,6 +379,22 @@ class NumberStepperCard extends HTMLElement {
     if (this._phase === "sending") cls.push("pending", "sending");
     if (this._phase === "error") cls.push("error");
     this._center.className = cls.join(" ");
+  }
+
+  _tapAction() {
+    return this._config.tap_action || { action: "more-info" };
+  }
+
+  /** Tap on the number: run `tap_action` (default: more-info). */
+  _tap() {
+    const action = this._tapAction();
+    if (!action.action || action.action === "none") return;
+    if (action.action === "more-info") {
+      fireEvent(this, "hass-more-info", { entityId: action.entity || this._config.entity });
+      return;
+    }
+    // Let Home Assistant run every other action (navigate, url, perform-action, toggle, ...).
+    fireEvent(this, "hass-action", { config: { entity: this._config.entity, tap_action: action }, action: "tap" });
   }
 
   _setDisabled(dec, inc) {
@@ -551,6 +566,7 @@ const LABELS = {
   hold_repeat: "Repeat while holding",
   icon_decrement: "Down button icon",
   icon_increment: "Up button icon",
+  tap_action: "Tap action (on the number)",
 };
 
 const HELPERS = {
@@ -592,6 +608,7 @@ class NumberStepperCardEditor extends HTMLElement {
         { name: "icon_decrement", selector: { icon: {} } },
         { name: "icon_increment", selector: { icon: {} } },
       ),
+      { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
     ];
   }
 

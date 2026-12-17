@@ -8,7 +8,7 @@ A Home Assistant dashboard card to set a `number` or `input_number`:
 [ − ]   Volume 57 %   [ + ]
 ```
 
-- **Left = down, right = up, number in the middle.** Tap the number to open more-info.
+- **Left = down, right = up, number in the middle.** Tap the number to open more-info (or set `tap_action`, e.g. to do nothing).
 - **One call per burst of presses.** Presses only change the number shown on the card. `set_value` is called **once**, after you stop pressing for `debounce` ms (default 1 s). Press 20 times and Home Assistant gets one call with the final value. If you end up back on the starting value, nothing is sent.
 - While a value is waiting to be sent it shows in your theme's primary color, with a small countdown bar under it.
 - Hold a button to repeat (it speeds up after a few steps). It still sends only once, after you let go.
@@ -62,6 +62,7 @@ Defaults: 6 columns × 2 rows (1 row if `show_name: false`). The minimum is 3 co
 | `hold_repeat` | `true` | Keep stepping while a button is held |
 | `icon_decrement` | `mdi:minus` | Left button icon |
 | `icon_increment` | `mdi:plus` | Right button icon |
+| `tap_action` | `more-info` | What tapping the number does. Any standard [action](https://www.home-assistant.io/dashboards/actions/); use `action: none` to do nothing |
 | `grid_options` | – | `columns` / `rows` in sections view (see above) |
 
 ## Example
@@ -75,6 +76,15 @@ debounce: 1500
 grid_options:
   columns: 12
   rows: 2
+```
+
+To stop the number from opening the more-info / history dialog:
+
+```yaml
+type: custom:number-stepper-card
+entity: number.speaker_volume
+tap_action:
+  action: none
 ```
 
 ## License
